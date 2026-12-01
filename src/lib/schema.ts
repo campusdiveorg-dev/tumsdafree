@@ -314,4 +314,69 @@ export const tumsdaDigest = mysqlTable('tumsda_digest', {
     .notNull(),
 });
 
+// ── MISSION FORM FIELDS (Dynamic Form Builder) ────────────────────────
+export const missionFormFields = mysqlTable(
+  'mission_form_fields',
+  {
+    id: int('id', { unsigned: true }).primaryKey().autoincrement(),
+    fieldKey: varchar('field_key', { length: 100 }).notNull(),
+    section: varchar('section', { length: 120 }).notNull(),
+    label: varchar('label', { length: 255 }).notNull(),
+    fieldType: mysqlEnum('field_type', [
+      'text',
+      'tel',
+      'email',
+      'number',
+      'textarea',
+      'select',
+      'radio',
+      'checkbox',
+    ]).notNull(),
+    placeholder: varchar('placeholder', { length: 255 }),
+    helperText: varchar('helper_text', { length: 500 }),
+    options: json('options').$type<string[]>(),
+    required: tinyint('required').default(0).notNull(),
+    enabled: tinyint('enabled').default(1).notNull(),
+    conditionalOnKey: varchar('conditional_on_key', { length: 100 }),
+    conditionalOnValue: varchar('conditional_on_value', { length: 100 }),
+    sortOrder: int('sort_order').default(0).notNull(),
+    createdAt: datetime('created_at', { mode: 'string' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    updatedAt: datetime('updated_at', { mode: 'string' })
+      .default(sql`CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP`)
+      .notNull(),
+  },
+  (t) => ({
+    uqMissionFieldKey: uniqueIndex('uq_mission_field_key').on(t.fieldKey),
+  })
+);
+
+// ── MISSION REGISTRATIONS ─────────────────────────────────────────────
+export const missionRegistrations = mysqlTable('mission_registrations', {
+  id: bigint('id', { mode: 'number', unsigned: true }).primaryKey().autoincrement(),
+  missionId: int('mission_id', { unsigned: true }),
+  missionTitle: varchar('mission_title', { length: 200 }),
+  fullName: varchar('full_name', { length: 150 }).notNull(),
+  phone: varchar('phone', { length: 30 }).notNull(),
+  email: varchar('email', { length: 150 }),
+  gender: varchar('gender', { length: 30 }),
+  yearOfStudy: varchar('year_of_study', { length: 60 }),
+  tshirtSize: varchar('tshirt_size', { length: 20 }),
+  responses: json('responses').$type<Record<string, unknown>>().notNull(),
+  pledgeAmount: varchar('pledge_amount', { length: 100 }),
+  paymentStatus: mysqlEnum('payment_status', ['none', 'pending', 'completed', 'failed'])
+    .default('none')
+    .notNull(),
+  paymentAmount: decimal('payment_amount', { precision: 10, scale: 2 }),
+  mpesaCheckoutRequestId: varchar('mpesa_checkout_request_id', { length: 100 }),
+  mpesaReceiptNumber: varchar('mpesa_receipt_number', { length: 50 }),
+  createdAt: datetime('created_at', { mode: 'string' })
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
+  updatedAt: datetime('updated_at', { mode: 'string' })
+    .default(sql`CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP`)
+    .notNull(),
+});
+
 

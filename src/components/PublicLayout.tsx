@@ -5,11 +5,11 @@ import SeventhSection from './SeventhSection';
 
 export default function PublicLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isAdmin = pathname?.startsWith('/admin');
+  const isStandalone = pathname?.startsWith('/admin') || pathname?.startsWith('/mission-register');
 
-  // Admin pages handle their own full-screen layout via admin-shell in AdminLayout.tsx
+  // Admin and standalone pages (like /mission-register) handle their own full-screen layout
   // Just pass children through — no content-wrapper, no seventh-section
-  if (isAdmin) {
+  if (isStandalone) {
     return <>{children}</>;
   }
 

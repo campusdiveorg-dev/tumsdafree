@@ -38,6 +38,7 @@ const NAV = [
   { label: 'Word of the Day', to: '/admin/content/word_of_the_day', icon: <BookMarked size={18} /> },
   { label: 'Sabbath Gallery', to: '/admin/content/sabbath_gallery', icon: <GalleryHorizontal size={18} /> },
   { section: 'People & Giving' },
+  { label: 'Mission Registrations', to: '/admin/mission-registrations', icon: <Compass size={18} /> },
   { label: 'Members', to: '/admin/members', icon: <Users size={18} /> },
   { label: 'Payments', to: '/admin/payments', icon: <CreditCard size={18} /> },
 ];
