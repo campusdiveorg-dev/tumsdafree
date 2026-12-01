@@ -7,6 +7,8 @@ import './mission-register.css';
 
 const MISSION_WHATSAPP_GROUP_URL =
   'https://chat.whatsapp.com/ERajj9Mch3m4tZLglLY8fR?s=sw&p=a&iam=2';
+const MISSION_WHATSAPP_CHANNEL_URL =
+  'https://whatsapp.com/channel/0029VbCzmpDI1rckQvJ5hW2L';
 
 interface Props {
   initialFields: MissionFieldConfig[];
@@ -271,66 +273,22 @@ export default function MissionRegisterClient({ initialFields, currentMission }:
               target="_blank"
               rel="noopener noreferrer"
               className="mr-btn-mpesa"
-              style={{ textDecoration: 'none', marginBottom: 14 }}
+              style={{ textDecoration: 'none', marginBottom: 10 }}
             >
               <MessageCircle size={19} />
               Join Mission WhatsApp Group
             </a>
 
-            {/* Optional post-registration M-Pesa payment if not already paid */}
-            {mpesaStatus !== 'completed' && (
-              <div className="mr-mpesa-card" style={{ textAlign: 'left', marginTop: 18 }}>
-                <div style={{ fontWeight: 700, color: '#14532d', fontSize: '0.95rem', marginBottom: 4 }}>
-                  Pay for Mission Merchandise / Pledge (Optional)
-                </div>
-                <div className="mr-till-badge">Till No. 6397269 — Illyne Jill Odira</div>
-                <div style={{ marginTop: 12 }}>
-                  <div className="mr-quick-amounts">
-                    {['200', '500', '1000', '2000'].map((amt) => (
-                      <button
-                        key={amt}
-                        type="button"
-                        className={`mr-amt-btn ${mpesaAmount === amt ? 'active' : ''}`}
-                        onClick={() => setMpesaAmount(amt)}
-                      >
-                        KES {amt}
-                      </button>
-                    ))}
-                  </div>
-                  <div style={{ display: 'grid', gap: 10 }}>
-                    <input
-                      type="tel"
-                      inputMode="tel"
-                      className="mr-input"
-                      placeholder="M-Pesa Phone (e.g. 0712345678)"
-                      value={mpesaPhone || String(values.phone || '')}
-                      onChange={(e) => setMpesaPhone(e.target.value)}
-                    />
-                    <input
-                      type="number"
-                      inputMode="numeric"
-                      min="1"
-                      className="mr-input"
-                      placeholder="Amount (KES)"
-                      value={mpesaAmount}
-                      onChange={(e) => setMpesaAmount(e.target.value)}
-                    />
-                    {mpesaMsg && (
-                      <div className={`mr-alert mr-alert-${mpesaMsg.type}`}>{mpesaMsg.text}</div>
-                    )}
-                    <button
-                      type="button"
-                      className="mr-btn-mpesa"
-                      disabled={mpesaLoading}
-                      onClick={() => handleStkPush(submitted.id)}
-                    >
-                      {mpesaLoading ? <Loader2 size={18} className="animate-spin" /> : <Smartphone size={18} />}
-                      {mpesaLoading ? 'Waiting for M-Pesa PIN...' : `Pay KES ${mpesaAmount || 0} via M-Pesa STK Push`}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            )}
+            <a
+              href={MISSION_WHATSAPP_CHANNEL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mr-btn-secondary"
+              style={{ textDecoration: 'none', marginBottom: 14, borderColor: '#16a34a', color: '#15803d' }}
+            >
+              <MessageCircle size={18} />
+              Follow the BALAGA MISSION. channel on WhatsApp
+            </a>
 
             {mpesaStatus === 'completed' && (
               <div className="mr-alert mr-alert-success" style={{ textAlign: 'left' }}>
