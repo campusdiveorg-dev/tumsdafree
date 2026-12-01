@@ -565,7 +565,7 @@ export async function sendMissionRegistrationEmail(params: {
   }
 
   const toEmail = process.env.MISSION_NOTIFY_EMAIL || 'kasyokidenis65@gmail.com';
-  const fromEmail = process.env.RESEND_FROM_EMAIL || 'TUMSDA Mission <onboarding@resend.dev>';
+  const fromEmail = process.env.RESEND_FROM_EMAIL || 'TUMSDA Mission <mission@tumsdachurch.org>';
 
   const rowsHtml = params.fields
     .filter((f) => {
@@ -593,17 +593,17 @@ export async function sendMissionRegistrationEmail(params: {
       : '';
 
   const html = `
-    <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:640px;margin:0 auto;padding:20px;background:#f9fafb;">
-      <div style="background:#0f3d2e;color:#ffffff;padding:20px 24px;border-radius:12px 12px 0 0;">
+    <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:640px;margin:0 auto;padding:20px;background:#f8fafc;">
+      <div style="background:#0b5ed7;color:#ffffff;padding:20px 24px;border-radius:12px 12px 0 0;">
         <h2 style="margin:0;font-size:20px;">New Mission Registration #${params.registrationId}</h2>
-        <p style="margin:6px 0 0;opacity:0.9;font-size:14px;">${escapeHtml(params.fullName)} &bull; ${escapeHtml(params.phone)}</p>
+        <p style="margin:6px 0 0;opacity:0.92;font-size:14px;">${escapeHtml(params.fullName)} &bull; ${escapeHtml(params.phone)}</p>
       </div>
-      <div style="background:#ffffff;padding:20px 24px;border:1px solid #e5e7eb;border-top:none;border-radius:0 0 12px 12px;">
+      <div style="background:#ffffff;padding:20px 24px;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 12px 12px;">
         ${paymentBanner}
         <table style="width:100%;border-collapse:collapse;font-size:14px;">
           ${rowsHtml}
         </table>
-        <p style="margin:20px 0 0;font-size:12px;color:#6b7280;">
+        <p style="margin:20px 0 0;font-size:12px;color:#64748b;">
           Submitted via TUMSDA Mission Registration Form. View &amp; export all responses in the TUMSDA Admin Portal.
         </p>
       </div>
@@ -628,6 +628,43 @@ export async function sendMissionRegistrationEmail(params: {
     if (!res.ok) {
       const errText = await res.text().catch(() => '');
       console.error('[Mission Email] Resend API error:', res.status, errText);
+    }
+
+    // Also send confirmation email to the registrant if they provided an email address
+    const registrantEmail = String(params.responses.email || '').trim();
+    if (registrantEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(registrantEmail)) {
+      const confirmRes = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: fromEmail,
+          to: [registrantEmail],
+          subject: 'TUMSDA Mission Registration Confirmed',
+          html: `
+            <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:560px;margin:0 auto;padding:20px;background:#f8fafc;">
+              <div style="background:#0b5ed7;color:#ffffff;padding:20px 24px;border-radius:12px 12px 0 0;">
+                <h2 style="margin:0;font-size:20px;">TUMSDA Mission Registration</h2>
+              </div>
+              <div style="background:#ffffff;padding:22px 24px;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 12px 12px;">
+                <p style="font-size:15px;color:#111827;line-height:1.55;margin:0 0 14px;">
+                  Thank you <strong>${escapeHtml(params.fullName)}</strong>, you have been registered. We will add you to the Mission WhatsApp group.
+                </p>
+                <p style="font-size:13px;color:#475569;margin:0;">
+                  Registration Reference: <strong>#${params.registrationId}</strong><br/>
+                  Till No. for Pledge/Merchandise: <strong>6397269 — Illyne Jill Odira</strong>
+                </p>
+              </div>
+            </div>
+          `,
+        }),
+      });
+      if (!confirmRes.ok) {
+        const errText = await confirmRes.text().catch(() => '');
+        console.error('[Mission Confirm Email] Resend API error:', confirmRes.status, errText);
+      }
     }
   } catch (err) {
     console.error('[Mission Email] Failed to send notification:', err);
