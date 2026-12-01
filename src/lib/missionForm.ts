@@ -495,6 +495,9 @@ export async function getActiveFormFields(): Promise<MissionFieldConfig[]> {
   }));
 }
 
+export const DEFAULT_MISSION_WHATSAPP_URL =
+  'https://chat.whatsapp.com/ERajj9Mch3m4tZLglLY8fR?s=sw&p=a&iam=2';
+
 export interface CurrentMissionInfo {
   id: number;
   title: string;
@@ -556,6 +559,7 @@ export async function sendMissionRegistrationEmail(params: {
   phone: string;
   fields: MissionFieldConfig[];
   responses: Record<string, unknown>;
+  whatsappLink?: string | null;
   paymentInfo?: { amount?: number; status?: string; checkoutRequestId?: string } | null;
 }): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY;
@@ -565,7 +569,8 @@ export async function sendMissionRegistrationEmail(params: {
   }
 
   const toEmail = process.env.MISSION_NOTIFY_EMAIL || 'kasyokidenis65@gmail.com';
-  const fromEmail = process.env.RESEND_FROM_EMAIL || 'TUMSDA Mission <mission@tumsdachurch.org>';
+  const fromEmail = process.env.RESEND_FROM_EMAIL || 'TUMSDA Church <noreply@tumsdachurch.org>';
+  const whatsappUrl = params.whatsappLink || DEFAULT_MISSION_WHATSAPP_URL;
 
   const rowsHtml = params.fields
     .filter((f) => {
@@ -620,6 +625,7 @@ export async function sendMissionRegistrationEmail(params: {
       body: JSON.stringify({
         from: fromEmail,
         to: [toEmail],
+        reply_to: toEmail,
         subject: `New Mission Registration: ${params.fullName} (${params.phone})`,
         html,
       }),
@@ -642,6 +648,7 @@ export async function sendMissionRegistrationEmail(params: {
         body: JSON.stringify({
           from: fromEmail,
           to: [registrantEmail],
+          reply_to: toEmail,
           subject: 'TUMSDA Mission Registration Confirmed',
           html: `
             <div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:560px;margin:0 auto;padding:20px;background:#f8fafc;">
@@ -649,8 +656,16 @@ export async function sendMissionRegistrationEmail(params: {
                 <h2 style="margin:0;font-size:20px;">TUMSDA Mission Registration</h2>
               </div>
               <div style="background:#ffffff;padding:22px 24px;border:1px solid #e2e8f0;border-top:none;border-radius:0 0 12px 12px;">
-                <p style="font-size:15px;color:#111827;line-height:1.55;margin:0 0 14px;">
-                  Thank you <strong>${escapeHtml(params.fullName)}</strong>, you have been registered. We will add you to the Mission WhatsApp group.
+                <p style="font-size:15px;color:#111827;line-height:1.55;margin:0 0 16px;">
+                  Thank you <strong>${escapeHtml(params.fullName)}</strong>, you have been registered. Please join the Mission WhatsApp group using the button below:
+                </p>
+                <div style="margin:0 0 18px;">
+                  <a href="${escapeHtml(whatsappUrl)}" style="display:inline-block;background:#16a34a;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:12px 20px;border-radius:8px;">
+                    Join Mission WhatsApp Group
+                  </a>
+                </div>
+                <p style="font-size:13px;color:#475569;margin:0 0 10px;">
+                  Or copy this link: <a href="${escapeHtml(whatsappUrl)}" style="color:#0b5ed7;">${escapeHtml(whatsappUrl)}</a>
                 </p>
                 <p style="font-size:13px;color:#475569;margin:0;">
                   Registration Reference: <strong>#${params.registrationId}</strong><br/>

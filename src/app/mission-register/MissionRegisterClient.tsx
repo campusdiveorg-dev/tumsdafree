@@ -1,9 +1,12 @@
 'use client';
 
 import { useState, useMemo, FormEvent } from 'react';
-import { CheckCircle2, Smartphone, Share2, Loader2, RotateCcw } from 'lucide-react';
+import { CheckCircle2, Smartphone, Share2, Loader2, RotateCcw, MessageCircle } from 'lucide-react';
 import type { MissionFieldConfig, CurrentMissionInfo } from '@/lib/missionForm';
 import './mission-register.css';
+
+const MISSION_WHATSAPP_GROUP_URL =
+  'https://chat.whatsapp.com/ERajj9Mch3m4tZLglLY8fR?s=sw&p=a&iam=2';
 
 interface Props {
   initialFields: MissionFieldConfig[];
@@ -248,6 +251,7 @@ export default function MissionRegisterClient({ initialFields, currentMission }:
   };
 
   if (submitted) {
+    const whatsappGroupUrl = currentMission?.whatsappLink || MISSION_WHATSAPP_GROUP_URL;
     return (
       <div className="mr-page">
         <div className="mr-container">
@@ -255,12 +259,23 @@ export default function MissionRegisterClient({ initialFields, currentMission }:
             <div className="mr-success-icon">
               <CheckCircle2 size={36} />
             </div>
-            <h1 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0f3d2e', margin: '0 0 10px' }}>
+            <h1 style={{ fontSize: '1.35rem', fontWeight: 800, color: '#0b5ed7', margin: '0 0 10px' }}>
               Registration Confirmed!
             </h1>
-            <p style={{ fontSize: '1.05rem', fontWeight: 600, color: '#111827', lineHeight: 1.5, margin: '0 0 18px' }}>
-              Thank you {submitted.fullName}, you have been registered. We will add you to the Mission WhatsApp group.
+            <p style={{ fontSize: '1.02rem', fontWeight: 600, color: '#111827', lineHeight: 1.5, margin: '0 0 16px' }}>
+              Thank you {submitted.fullName}, you have been registered. Please join the Mission WhatsApp group below.
             </p>
+
+            <a
+              href={whatsappGroupUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mr-btn-mpesa"
+              style={{ textDecoration: 'none', marginBottom: 14 }}
+            >
+              <MessageCircle size={19} />
+              Join Mission WhatsApp Group
+            </a>
 
             {/* Optional post-registration M-Pesa payment if not already paid */}
             {mpesaStatus !== 'completed' && (

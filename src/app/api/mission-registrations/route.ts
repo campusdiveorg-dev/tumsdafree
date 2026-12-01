@@ -117,6 +117,7 @@ export async function POST(req: NextRequest) {
       phone,
       fields: enabledFields,
       responses: cleanResponses,
+      whatsappLink: currentMission?.whatsappLink || null,
       paymentInfo: paymentAmount
         ? {
             amount: Number(paymentAmount),
