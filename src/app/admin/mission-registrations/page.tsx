@@ -58,6 +58,7 @@ export default function MissionRegistrationsAdminPage() {
   const [genderFilter, setGenderFilter] = useState('all');
   const [yearFilter, setYearFilter] = useState('all');
   const [attendanceFilter, setAttendanceFilter] = useState('all');
+  const [pledgeFilter, setPledgeFilter] = useState('all');
   const [selectedReg, setSelectedReg] = useState<RegistrationRow | null>(null);
 
   // Form Builder modal state
@@ -110,6 +111,12 @@ export default function MissionRegistrationsAdminPage() {
         const att = String(r.responses?.attend_mission_dec20 || '');
         if (att !== attendanceFilter) return false;
       }
+      if (pledgeFilter !== 'all') {
+        const hasPledge = Boolean((r.pledgeAmount || '').trim()) && (r.pledgeAmount || '').trim() !== '0';
+        if (pledgeFilter === 'has_pledge' && !hasPledge) return false;
+        if (pledgeFilter === 'no_pledge' && hasPledge) return false;
+        if (pledgeFilter === 'mpesa_paid' && r.paymentStatus !== 'completed') return false;
+      }
       if (!q) return true;
       const hay = [
         r.fullName,
@@ -117,6 +124,7 @@ export default function MissionRegistrationsAdminPage() {
         r.email || '',
         r.yearOfStudy || '',
         r.missionTitle || '',
+        r.pledgeAmount || '',
         String(r.responses?.course || ''),
         String(r.responses?.travel_from || ''),
       ]
@@ -124,7 +132,7 @@ export default function MissionRegistrationsAdminPage() {
         .toLowerCase();
       return hay.includes(q);
     });
-  }, [registrations, search, genderFilter, yearFilter, attendanceFilter]);
+  }, [registrations, search, genderFilter, yearFilter, attendanceFilter, pledgeFilter]);
 
   const stats = useMemo(() => {
     const total = registrations.length;
@@ -135,7 +143,11 @@ export default function MissionRegistrationsAdminPage() {
       String(r.responses?.attend_mission_dec20 || '').startsWith('Yes')
     ).length;
     const paid = registrations.filter((r) => r.paymentStatus === 'completed').length;
-    return { total, male, female, firstTimers, attending, paid };
+    const totalPledged = registrations.reduce((sum, r) => {
+      const num = Number(String(r.pledgeAmount || '').replace(/[^\d.]/g, ''));
+      return Number.isFinite(num) && num > 0 ? sum + num : sum;
+    }, 0);
+    return { total, male, female, firstTimers, attending, paid, totalPledged };
   }, [registrations]);
 
   // Group fields by section for both Detail Modal and Form Builder
@@ -336,6 +348,12 @@ export default function MissionRegistrationsAdminPage() {
                 <div style={{ fontSize: 24, fontWeight: 700 }}>{stats.firstTimers}</div>
               </div>
               <div className="card" style={{ padding: 14 }}>
+                <div style={{ fontSize: 12, color: '#64748b' }}>Total Pledged</div>
+                <div style={{ fontSize: 22, fontWeight: 700, color: '#0b5ed7' }}>
+                  KES {stats.totalPledged.toLocaleString()}
+                </div>
+              </div>
+              <div className="card" style={{ padding: 14 }}>
                 <div style={{ fontSize: 12, color: '#64748b' }}>M-Pesa Paid</div>
                 <div style={{ fontSize: 24, fontWeight: 700, color: '#16a34a' }}>{stats.paid}</div>
               </div>
@@ -387,6 +405,17 @@ export default function MissionRegistrationsAdminPage() {
                 <option value="Yes, Full Mission">Yes, Full Mission</option>
                 <option value="Yes, Part of it">Yes, Part of it</option>
                 <option value="No">No</option>
+              </select>
+              <select
+                className="form-control"
+                value={pledgeFilter}
+                onChange={(e) => setPledgeFilter(e.target.value)}
+                style={{ width: 165 }}
+              >
+                <option value="all">All Pledges</option>
+                <option value="has_pledge">With Pledge</option>
+                <option value="no_pledge">No Pledge</option>
+                <option value="mpesa_paid">M-Pesa Paid</option>
               </select>
             </div>
 
