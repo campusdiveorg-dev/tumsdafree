@@ -15,6 +15,7 @@ import {
   RefreshCw,
   SlidersHorizontal,
   Users,
+  CalendarClock,
 } from 'lucide-react';
 import type { MissionFieldConfig, MissionFieldType } from '@/lib/missionForm';
 
@@ -74,6 +75,14 @@ export default function MissionRegistrationsAdminPage() {
   const [fbEnabled, setFbEnabled] = useState(true);
   const [fbSortOrder, setFbSortOrder] = useState(210);
   const [savingField, setSavingField] = useState(false);
+
+  // Mission Countdown Settings modal state
+  const [showCountdownModal, setShowCountdownModal] = useState(false);
+  const [missionTitle, setMissionTitle] = useState('BALAGA MISSION 26');
+  const [missionStart, setMissionStart] = useState('2026-12-20');
+  const [missionEnd, setMissionEnd] = useState('2027-01-02');
+  const [missionWhatsapp, setMissionWhatsapp] = useState('');
+  const [savingCountdown, setSavingCountdown] = useState(false);
 
   const loadData = async () => {
     setLoading(true);
@@ -272,6 +281,50 @@ export default function MissionRegistrationsAdminPage() {
     }
   };
 
+  const openCountdownModal = async () => {
+    setError('');
+    try {
+      const res = await fetch('/api/mission-form/settings', { cache: 'no-store' });
+      const data = await res.json();
+      if (res.ok && data.mission) {
+        setMissionTitle(data.mission.title || 'BALAGA MISSION 26');
+        setMissionStart((data.mission.startDate || '2026-12-20').slice(0, 10));
+        setMissionEnd((data.mission.endDate || '2027-01-02').slice(0, 10));
+        setMissionWhatsapp(data.mission.whatsappLink || '');
+      }
+    } catch {
+      // fallback to defaults
+    }
+    setShowCountdownModal(true);
+  };
+
+  const handleSaveCountdown = async (e: FormEvent) => {
+    e.preventDefault();
+    setSavingCountdown(true);
+    setError('');
+    setSuccess('');
+    try {
+      const res = await fetch('/api/mission-form/settings', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          title: missionTitle,
+          startDate: missionStart,
+          endDate: missionEnd,
+          whatsappLink: missionWhatsapp,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Failed to update mission dates');
+      setShowCountdownModal(false);
+      setSuccess('Mission countdown dates updated!');
+    } catch (err: any) {
+      setError(err.message || 'Failed to save countdown settings.');
+    } finally {
+      setSavingCountdown(false);
+    }
+  };
+
   return (
     <ProtectedRoute>
       <Layout title="Mission Registrations">
@@ -297,6 +350,14 @@ export default function MissionRegistrationsAdminPage() {
           </div>
 
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+            <button
+              className="btn btn-ghost btn-sm"
+              onClick={openCountdownModal}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+            >
+              <CalendarClock size={15} />
+              Countdown Dates
+            </button>
             <button
               className="btn btn-ghost btn-sm"
               onClick={copyShareLink}
@@ -808,6 +869,88 @@ export default function MissionRegistrationsAdminPage() {
                   </button>
                   <button type="submit" className="btn btn-primary" disabled={savingField}>
                     {savingField ? 'Saving...' : editingField ? 'Save Changes' : 'Create Field'}
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        )}
+
+        {/* Mission Countdown Dates Modal */}
+        {showCountdownModal && (
+          <div
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(15, 23, 42, 0.55)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              zIndex: 1000,
+              padding: 16,
+            }}
+            onClick={() => setShowCountdownModal(false)}
+          >
+            <div
+              className="card"
+              style={{ maxWidth: 480, width: '100%', padding: 22 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+                <h3 style={{ margin: 0 }}>Mission Countdown &amp; Dates</h3>
+                <button className="btn btn-ghost btn-sm" onClick={() => setShowCountdownModal(false)}>
+                  <X size={18} />
+                </button>
+              </div>
+              <form onSubmit={handleSaveCountdown} style={{ display: 'grid', gap: 12 }}>
+                <div>
+                  <label className="form-label">Mission Title</label>
+                  <input
+                    type="text"
+                    className="form-control"
+                    required
+                    value={missionTitle}
+                    onChange={(e) => setMissionTitle(e.target.value)}
+                  />
+                </div>
+                <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
+                  <div>
+                    <label className="form-label">Start Date</label>
+                    <input
+                      type="date"
+                      className="form-control"
+                      required
+                      value={missionStart}
+                      onChange={(e) => setMissionStart(e.target.value)}
+                    />
+                  </div>
+                  <div>
+                    <label className="form-label">End Date</label>
+                    <input
+                      type="date"
+                      className="form-control"
+                      required
+                      value={missionEnd}
+                      onChange={(e) => setMissionEnd(e.target.value)}
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="form-label">WhatsApp Group Invite Link</label>
+                  <input
+                    type="url"
+                    className="form-control"
+                    placeholder="https://chat.whatsapp.com/..."
+                    value={missionWhatsapp}
+                    onChange={(e) => setMissionWhatsapp(e.target.value)}
+                  />
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, marginTop: 6 }}>
+                  <button type="button" className="btn btn-ghost" onClick={() => setShowCountdownModal(false)}>
+                    Cancel
+                  </button>
+                  <button type="submit" className="btn btn-primary" disabled={savingCountdown}>
+                    {savingCountdown ? 'Saving...' : 'Save Dates'}
                   </button>
                 </div>
               </form>

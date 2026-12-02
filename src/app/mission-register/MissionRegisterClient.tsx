@@ -254,6 +254,42 @@ export default function MissionRegisterClient({ initialFields, currentMission }:
 
   if (submitted) {
     const whatsappGroupUrl = currentMission?.whatsappLink || MISSION_WHATSAPP_GROUP_URL;
+    const startStr = (currentMission?.startDate || '2026-12-20').slice(0, 10);
+    const endStr = (currentMission?.endDate || '2027-01-02').slice(0, 10);
+
+    const parseLocalDate = (ymd: string) => {
+      const [y, m, d] = ymd.split('-').map(Number);
+      return new Date(y, (m || 1) - 1, d || 1);
+    };
+    const formatShort = (d: Date) =>
+      d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+    const now = new Date();
+    const todayMs = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const startDateObj = parseLocalDate(startStr);
+    const endDateObj = parseLocalDate(endStr);
+    const startMs = startDateObj.getTime();
+    const endMs = endDateObj.getTime();
+
+    let countdownHeading = 'Mission Countdown';
+    let countdownDays = 0;
+    let countdownUnit = 'DAYS';
+
+    if (todayMs < startMs) {
+      countdownDays = Math.max(0, Math.round((startMs - todayMs) / 86400000));
+      countdownHeading = `${currentMission?.title || 'Mission'} Countdown`;
+      countdownUnit = countdownDays === 1 ? 'DAY TO GO' : 'DAYS TO GO';
+    } else if (todayMs <= endMs) {
+      countdownDays = Math.max(0, Math.round((endMs - todayMs) / 86400000));
+      countdownHeading = `${currentMission?.title || 'Mission'} In Progress`;
+      countdownUnit = countdownDays === 1 ? 'DAY REMAINING' : 'DAYS REMAINING';
+    } else {
+      countdownHeading = `${currentMission?.title || 'Mission'} Completed`;
+      countdownUnit = 'COMPLETED';
+    }
+
+    const digits = String(countdownDays).padStart(2, '0').split('');
+
     return (
       <div className="mr-page">
         <div className="mr-container">
@@ -267,6 +303,22 @@ export default function MissionRegisterClient({ initialFields, currentMission }:
             <p style={{ fontSize: '1.02rem', fontWeight: 600, color: '#111827', lineHeight: 1.5, margin: '0 0 16px' }}>
               Thank you {submitted.fullName}, you have been registered. Please join the Mission WhatsApp group below.
             </p>
+
+            {/* Flip-Clock Countdown Card */}
+            <div className="mr-countdown-card">
+              <div className="mr-countdown-label">{countdownHeading}</div>
+              <div className="mr-flip-row">
+                {digits.map((d, idx) => (
+                  <div key={idx} className="mr-flip-digit">
+                    {d}
+                  </div>
+                ))}
+              </div>
+              <div className="mr-countdown-unit">{countdownUnit}</div>
+              <div className="mr-countdown-dates">
+                {formatShort(startDateObj)} &ndash; {formatShort(endDateObj)}
+              </div>
+            </div>
 
             <a
               href={whatsappGroupUrl}
