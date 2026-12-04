@@ -9,6 +9,7 @@ import {
   getCurrentMission,
   sendMissionRegistrationEmail,
 } from '@/lib/missionForm';
+import { autoAssignUnassignedGroups } from '@/lib/missionGrouping';
 import { desc, eq } from 'drizzle-orm';
 
 export async function GET() {
@@ -109,6 +110,13 @@ export async function POST(req: NextRequest) {
     });
 
     const registrationId = Number(inserted.insertId);
+
+    // Automatically assign new registrant into a balanced Door-to-Door group of 3 (admin-only)
+    try {
+      await autoAssignUnassignedGroups();
+    } catch (grpErr) {
+      console.error('[mission-registrations POST] auto-grouping warning:', grpErr);
+    }
 
     // Send email notification via Resend (non-blocking failure)
     await sendMissionRegistrationEmail({

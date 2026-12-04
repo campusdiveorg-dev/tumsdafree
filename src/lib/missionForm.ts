@@ -390,8 +390,52 @@ export async function ensureMissionTables(): Promise<void> {
         \`payment_amount\`            DECIMAL(10,2) NULL,
         \`mpesa_checkout_request_id\` VARCHAR(100) NULL,
         \`mpesa_receipt_number\`      VARCHAR(50) NULL,
+        \`grouping_excluded\`         TINYINT NOT NULL DEFAULT 0,
         \`created_at\`                DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
         \`updated_at\`                DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      )
+    `);
+
+    // Ensure grouping_excluded column exists on already-created tables
+    const [exclCols]: any = await pool.query(
+      `SHOW COLUMNS FROM \`mission_registrations\` LIKE 'grouping_excluded'`
+    );
+    if (!Array.isArray(exclCols) || exclCols.length === 0) {
+      await pool.query(
+        `ALTER TABLE \`mission_registrations\` ADD COLUMN \`grouping_excluded\` TINYINT NOT NULL DEFAULT 0`
+      );
+    }
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS \`mission_groups\` (
+        \`id\`           INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        \`mission_id\`   INT UNSIGNED NULL,
+        \`group_number\` INT NOT NULL,
+        \`name\`         VARCHAR(120) NOT NULL,
+        \`is_locked\`    TINYINT NOT NULL DEFAULT 0,
+        \`created_at\`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        \`updated_at\`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+      )
+    `);
+
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS \`mission_group_members\` (
+        \`id\`               BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+        \`group_id\`         INT UNSIGNED NOT NULL,
+        \`registration_id\`  BIGINT UNSIGNED NULL,
+        \`member_name\`      VARCHAR(150) NOT NULL,
+        \`member_phone\`     VARCHAR(30) NOT NULL,
+        \`gender\`           VARCHAR(30) NULL,
+        \`year_of_study\`    VARCHAR(60) NULL,
+        \`comfort_level\`    VARCHAR(80) NULL,
+        \`experience_score\` INT NOT NULL DEFAULT 0,
+        \`experience_tier\`  ENUM('leader','intermediate','new') NOT NULL DEFAULT 'new',
+        \`role_in_group\`    ENUM('leader','member') NOT NULL DEFAULT 'member',
+        \`is_manual\`        TINYINT NOT NULL DEFAULT 0,
+        \`created_at\`       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        \`updated_at\`       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+        CONSTRAINT \`fk_mgm_group\` FOREIGN KEY (\`group_id\`) REFERENCES \`mission_groups\` (\`id\`) ON DELETE CASCADE,
+        CONSTRAINT \`fk_mgm_registration\` FOREIGN KEY (\`registration_id\`) REFERENCES \`mission_registrations\` (\`id\`) ON DELETE CASCADE
       )
     `);
 

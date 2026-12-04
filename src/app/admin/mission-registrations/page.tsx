@@ -18,6 +18,7 @@ import {
   CalendarClock,
 } from 'lucide-react';
 import type { MissionFieldConfig, MissionFieldType } from '@/lib/missionForm';
+import DoorToDoorGroupsTab from '@/components/admin/DoorToDoorGroupsTab';
 
 interface RegistrationRow {
   id: number;
@@ -46,7 +47,7 @@ const DEFAULT_SECTIONS = [
 ];
 
 export default function MissionRegistrationsAdminPage() {
-  const [tab, setTab] = useState<'registrations' | 'builder'>('registrations');
+  const [tab, setTab] = useState<'registrations' | 'groups' | 'builder'>('registrations');
   const [registrations, setRegistrations] = useState<RegistrationRow[]>([]);
   const [fields, setFields] = useState<MissionFieldConfig[]>([]);
   const [loading, setLoading] = useState(true);
@@ -340,6 +341,14 @@ export default function MissionRegistrationsAdminPage() {
               Registrations ({registrations.length})
             </button>
             <button
+              className={`btn ${tab === 'groups' ? 'btn-primary' : 'btn-ghost'}`}
+              onClick={() => setTab('groups')}
+              style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
+            >
+              <Users size={16} />
+              Door-to-Door Groups
+            </button>
+            <button
               className={`btn ${tab === 'builder' ? 'btn-primary' : 'btn-ghost'}`}
               onClick={() => setTab('builder')}
               style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}
@@ -579,6 +588,8 @@ export default function MissionRegistrationsAdminPage() {
             </div>
           </>
         )}
+
+        {tab === 'groups' && <DoorToDoorGroupsTab />}
 
         {tab === 'builder' && (
           <div className="card" style={{ padding: 18 }}>

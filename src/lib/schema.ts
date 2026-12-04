@@ -371,6 +371,7 @@ export const missionRegistrations = mysqlTable('mission_registrations', {
   paymentAmount: decimal('payment_amount', { precision: 10, scale: 2 }),
   mpesaCheckoutRequestId: varchar('mpesa_checkout_request_id', { length: 100 }),
   mpesaReceiptNumber: varchar('mpesa_receipt_number', { length: 50 }),
+  groupingExcluded: tinyint('grouping_excluded').default(0).notNull(),
   createdAt: datetime('created_at', { mode: 'string' })
     .default(sql`CURRENT_TIMESTAMP`)
     .notNull(),
@@ -378,5 +379,58 @@ export const missionRegistrations = mysqlTable('mission_registrations', {
     .default(sql`CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP`)
     .notNull(),
 });
+
+// ── MISSION DOOR-TO-DOOR GROUPS ───────────────────────────────────────
+export const missionGroups = mysqlTable('mission_groups', {
+  id: int('id', { unsigned: true }).primaryKey().autoincrement(),
+  missionId: int('mission_id', { unsigned: true }),
+  groupNumber: int('group_number').notNull(),
+  name: varchar('name', { length: 120 }).notNull(),
+  isLocked: tinyint('is_locked').default(0).notNull(),
+  createdAt: datetime('created_at', { mode: 'string' })
+    .default(sql`CURRENT_TIMESTAMP`)
+    .notNull(),
+  updatedAt: datetime('updated_at', { mode: 'string' })
+    .default(sql`CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP`)
+    .notNull(),
+});
+
+export const missionGroupMembers = mysqlTable(
+  'mission_group_members',
+  {
+    id: bigint('id', { mode: 'number', unsigned: true }).primaryKey().autoincrement(),
+    groupId: int('group_id', { unsigned: true }).notNull(),
+    registrationId: bigint('registration_id', { mode: 'number', unsigned: true }),
+    memberName: varchar('member_name', { length: 150 }).notNull(),
+    memberPhone: varchar('member_phone', { length: 30 }).notNull(),
+    gender: varchar('gender', { length: 30 }),
+    yearOfStudy: varchar('year_of_study', { length: 60 }),
+    comfortLevel: varchar('comfort_level', { length: 80 }),
+    experienceScore: int('experience_score').default(0).notNull(),
+    experienceTier: mysqlEnum('experience_tier', ['leader', 'intermediate', 'new'])
+      .default('new')
+      .notNull(),
+    roleInGroup: mysqlEnum('role_in_group', ['leader', 'member']).default('member').notNull(),
+    isManual: tinyint('is_manual').default(0).notNull(),
+    createdAt: datetime('created_at', { mode: 'string' })
+      .default(sql`CURRENT_TIMESTAMP`)
+      .notNull(),
+    updatedAt: datetime('updated_at', { mode: 'string' })
+      .default(sql`CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP`)
+      .notNull(),
+  },
+  (t) => ({
+    fkGroup: foreignKey({
+      columns: [t.groupId],
+      foreignColumns: [missionGroups.id],
+      name: 'fk_mgm_group',
+    }).onDelete('cascade'),
+    fkReg: foreignKey({
+      columns: [t.registrationId],
+      foreignColumns: [missionRegistrations.id],
+      name: 'fk_mgm_registration',
+    }).onDelete('cascade'),
+  })
+);
 
 
