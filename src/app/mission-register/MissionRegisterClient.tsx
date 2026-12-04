@@ -5,8 +5,6 @@ import { CheckCircle2, Smartphone, Share2, Loader2, RotateCcw, MessageCircle } f
 import type { MissionFieldConfig, CurrentMissionInfo } from '@/lib/missionForm';
 import './mission-register.css';
 
-const MISSION_WHATSAPP_GROUP_URL =
-  'https://chat.whatsapp.com/ERajj9Mch3m4tZLglLY8fR?s=sw&p=a&iam=2';
 const MISSION_WHATSAPP_CHANNEL_URL =
   'https://whatsapp.com/channel/0029VbCzmpDI1rckQvJ5hW2L';
 
@@ -94,7 +92,7 @@ export default function MissionRegisterClient({ initialFields, currentMission }:
                 paymentStatus: 'completed',
                 mpesaCheckoutRequestId: checkoutRequestId,
               }),
-            }).catch(() => {});
+            }).catch(() => { });
           }
         } else if (payload?.ResultCode === '1032') {
           clearInterval(interval);
@@ -174,7 +172,7 @@ export default function MissionRegisterClient({ initialFields, currentMission }:
             paymentAmount: amt,
             mpesaCheckoutRequestId: checkoutId,
           }),
-        }).catch(() => {});
+        }).catch(() => { });
       }
 
       if (checkoutId) {
@@ -253,7 +251,6 @@ export default function MissionRegisterClient({ initialFields, currentMission }:
   };
 
   if (submitted) {
-    const whatsappGroupUrl = currentMission?.whatsappLink || MISSION_WHATSAPP_GROUP_URL;
     const startStr = (currentMission?.startDate || '2026-12-20').slice(0, 10);
     const endStr = (currentMission?.endDate || '2027-01-02').slice(0, 10);
 
@@ -319,17 +316,6 @@ export default function MissionRegisterClient({ initialFields, currentMission }:
                 {formatShort(startDateObj)} &ndash; {formatShort(endDateObj)}
               </div>
             </div>
-
-            <a
-              href={whatsappGroupUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="mr-btn-mpesa"
-              style={{ textDecoration: 'none', marginBottom: 10 }}
-            >
-              <MessageCircle size={19} />
-              Join Mission WhatsApp Group
-            </a>
 
             <a
               href={MISSION_WHATSAPP_CHANNEL_URL}
